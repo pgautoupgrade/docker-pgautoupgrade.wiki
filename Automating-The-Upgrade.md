@@ -5,9 +5,9 @@
 - [One-shot](https://github.com/pgautoupgrade/docker-pgautoupgrade/issues/13) mode via the `PGAUTO_ONESHOT` environment variable can be used for this purpose.
 - For example, often the upgrade needs to be performed as part of a CI/CD flow.
 
-### Example `docker-compose.yml` Config
+### Example `docker-compose.yml` config
 
-The following docker compose configuration can be used to upgrade an existing database in an idempotent manner, in addition to performing maintenance tasks.
+The following docker compose configuration can be used to upgrade an existing database in an [idempotent ](https://en.wikipedia.org/wiki/Idempotence) manner, in addition to performing maintenance tasks.
 
 Prerequisite:
 - An existing database container, with a populated docker volume named `app-db-data` (change this as necessary).
@@ -103,7 +103,7 @@ docker compose --file docker-compose.yml \
   --env-file .env up --abort-on-container-failure
 ```
 
-### Example CI/CD Workflow
+### Example CI/CD workflow
 
 The above example could be run as part of a CI/CD workflow, or bash script:
 
