@@ -52,3 +52,5 @@ CMD ["postgres"]
 - Create a file named `Dockerfile` with the content above.
 - Build the image: `docker build . -t pgautoupgrade/pgautoupgrade:16-3.4-alpine` (Postgres=16, PostGIS=3.4).
 - Use the image name as a drop in replacement for the `pgautoupgrade` workflows already described in this repo.
+
+> Warning: please ensure you are consistent with your usage of Alpine or Debian based images. The image above is built on Alpine, but could be swapped out for a Debian based image. Attempting to upgrade a database on one OS, using `pgautoupgrade` on another OS, may result in data corruption or issues due to differing C libraries (musl vs glibc). The issue will likely manifest as collation version conflicts.
