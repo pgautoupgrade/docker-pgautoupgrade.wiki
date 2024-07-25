@@ -1,4 +1,4 @@
-### Using 'One-shot' Mode
+### Using 'One-shot' mode
 
 - The `pgautoupgrade` image can be used to **replace** an existing postgres image, to allow for easy in-place upgrades.
 - However, sometimes it may be preferable to keep the **official** postgres image, but use `pgautoupgrade` to do the upgrade.
