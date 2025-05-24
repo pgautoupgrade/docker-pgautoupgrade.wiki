@@ -5,6 +5,7 @@
 - This example will build an extended `pgautoupgrade` image, including the PostGIS extension.
 - A similar process could be followed to install any additional extension you may need (as long as a pre-built container image exists including the extension).
 
+#### Example for Alpine based images
 ```dockerfile
 FROM docker.io/postgis/postgis:14-3.4-alpine as pg14
 FROM docker.io/postgis/postgis:15-3.4-alpine as pg15
@@ -46,6 +47,49 @@ CMD ["postgres"]
 ```
 
 > Note that the steps to remove versions of Postgres < v14 and to squash the image at the end are not mandatory and can be removed.
+
+#### Example for Debian based images
+```dockerfile
+# The official postgis/postgis image doesn't support ARM64, so we are using baosystems/postgis instead.
+FROM ghcr.io/baosystems/postgis:14-3.5 AS pg14
+FROM ghcr.io/baosystems/postgis:15-3.5 AS pg15
+FROM ghcr.io/baosystems/postgis:16-3.5 AS pg16
+FROM ghcr.io/baosystems/postgis:17-3.5 AS pg17
+FROM docker.io/pgautoupgrade/pgautoupgrade:17-debian AS pgautoupgrade
+
+# Copy in PostGIS libs / bins
+RUN --mount=type=bind,from=pg17,source=/usr/lib,target=/mnt/pg17_lib \
+    cp -rn /mnt/pg17_lib/* /usr/lib/
+
+RUN --mount=type=bind,from=pg17,source=/etc/alternatives,target=/mnt/pg17_etc_alternatives \
+    cp -rn /mnt/pg17_etc_alternatives/postgresql-17-* /etc/alternatives/ || true
+
+# Copy extensions and binaries for postgresql 17
+COPY --from=pg17 /usr/lib/postgresql/17 /usr/lib/postgresql/17
+COPY --from=pg17 /usr/share/postgresql/17 /usr/share/postgresql/17
+# Copy all extensions and binaries for postgresql 16
+COPY --from=pg16 /usr/lib/postgresql/16 /usr/lib/postgresql/16
+COPY --from=pg16 /usr/share/postgresql/16 /usr/share/postgresql/16
+# Copy all extensions and binaries for postgresql 15
+COPY --from=pg15 /usr/lib/postgresql/15 /usr/lib/postgresql/15
+COPY --from=pg15 /usr/share/postgresql/15 /usr/share/postgresql/15
+# Copy all extensions and binaries for postgresql 14
+COPY --from=pg14 /usr/lib/postgresql/14 /usr/lib/postgresql/14
+COPY --from=pg14 /usr/share/postgresql/14 /usr/share/postgresql/14
+
+# Create symlinks for each version (except latest)
+RUN rm -rf /usr/local-pg16 /usr/local-pg15 /usr/local-pg14 /usr/local-pg17 \
+    && ln -s /usr/lib/postgresql/16 /usr/local-pg16 \
+    && ln -s /usr/lib/postgresql/15 /usr/local-pg15 \
+    && ln -s /usr/lib/postgresql/14 /usr/local-pg14
+
+ENV \
+    PGTARGET=17 \
+    PGDATA=/var/lib/postgresql/data
+WORKDIR /var/lib/postgresql
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
+CMD ["postgres"]
+```
 
 ### Using the image
 
