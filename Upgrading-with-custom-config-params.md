@@ -5,7 +5,6 @@
 
 ```yaml
   db:
-    # Temp workaround until https://github.com/postgis/docker-postgis/issues/216
     image: "postgres:14-alpine"
     volumes:
       - db_data:/var/lib/postgresql/data/
@@ -21,7 +20,6 @@
 
 ```yaml
   db:
-    # Temp workaround until https://github.com/postgis/docker-postgis/issues/216
     image: "postgres:14-alpine"
     volumes:
       - db_data:/var/lib/postgresql/data/
