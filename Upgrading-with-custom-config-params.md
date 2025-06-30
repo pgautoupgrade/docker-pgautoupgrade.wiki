@@ -1,7 +1,7 @@
 - You may have custom parameters passed to the `postgres` command at database startup.
 - An example could be enabling logical replication for the WAL:
 
-Example via command params:
+**Example via command params**:
 
 ```yaml
   db:
@@ -17,7 +17,7 @@ Example via command params:
     command: -c 'max_connections=84' -c 'wal_level=logical'
 ```
 
-Example via environment variable:
+**Example via environment variable**:
 
 ```yaml
   db:
