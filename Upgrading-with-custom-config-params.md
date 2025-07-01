@@ -49,3 +49,7 @@
     network_mode: none
     restart: no
 ```
+
+> [!NOTE]
+> Be sure to use POSTGRES_INITDB_ARGS and not `command` arguments, else the pgautoupgrade
+> script will interpret the command and simply start postgres without an upgrade.
