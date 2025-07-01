@@ -1,11 +1,12 @@
-### Adding an extension to the container image
+## Adding an extension to the container image
 
 - Some common extensions are already bundled with `pgautoupgrade`.
 - However, many extensions, such as PostGIS or TimescaleDB require additional work to be included in the upgrade.
 - This example will build an extended `pgautoupgrade` image, including the PostGIS extension.
 - A similar process could be followed to install any additional extension you may need (as long as a pre-built container image exists including the extension).
 
-#### Example for Alpine based images
+### Example for Alpine based images
+
 ```dockerfile
 FROM docker.io/postgis/postgis:14-3.4-alpine as pg14
 FROM docker.io/postgis/postgis:15-3.4-alpine as pg15
@@ -48,7 +49,7 @@ CMD ["postgres"]
 
 > Note that the steps to remove versions of Postgres < v14 and to squash the image at the end are not mandatory and can be removed.
 
-#### Example for Debian based images
+### Example for Debian based images
 ```dockerfile
 # The official postgis/postgis image doesn't support ARM64, so we are using baosystems/postgis instead.
 FROM ghcr.io/baosystems/postgis:14-3.5 AS pg14
@@ -99,3 +100,9 @@ CMD ["postgres"]
 
 > [!WARNING]
 > Please ensure you are consistent with your usage of Alpine or Debian based images. The image above is built on Alpine, but could be swapped out for a Debian based image. Attempting to upgrade a database on one OS, using `pgautoupgrade` on another OS, may result in data corruption or issues due to differing C libraries (musl vs glibc). The issue will likely manifest as collation version conflicts.
+
+## Missing functionality from the `postgres` build
+
+- The standard postgres binary may not have been compiled with all the functionality you need.
+- An example is TimescaleDB, which by default builds Postgres with `lz4` compression enabled (`--with-lz4`).
+- A possible workaround is to bundle the compiled version of Postgres included in the containers for the extension, such as TimescaleDB, or compiling your own Postgres binaries with the required flags.
